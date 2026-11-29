@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Góc nhỏ của Ngọc Anh</title>
+
+  <!-- Nạp Google Fonts hỗ trợ đầy đủ tiếng Việt: Baloo 2 cho tiêu đề và Nunito cho nội dung -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. BIẾN MÀU SẮC & THIẾT LẬP CƠ BẢN (HỒNG PASTEL & TRẮNG KEM)
+       ========================================================================== */
+    :root {
+      --bg-cream: #FFFDFB;
+      --bg-soft-pink: #FFF6F9;
+      --pink-pastel: #FFE4EC;
+      --pink-pastel-hover: #FFD3E0;
+      --pink-border: #F9C6D6;
+      --pink-accent: #E86A92;
+      --pink-accent-dark: #D4507A;
+      --text-main: #4A3B40;
+      --text-muted: #826E75;
+      --white: #FFFFFF;
+      --shadow-soft: 0 10px 28px rgba(232, 106, 146, 0.10);
+      --shadow-card: 0 4px 16px rgba(74, 59, 64, 0.05);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --font-heading: 'Baloo 2', system-ui, "Segoe UI", Arial, sans-serif;
+      --font-body: 'Nunito', system-ui, "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: linear-gradient(180deg, var(--bg-cream) 0%, var(--bg-soft-pink) 100%);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Đảm bảo tiêu đề tiếng Việt luôn thoáng dấu, không bị cắt hay dính chữ */
+    h1, h2, h3, .heading-font {
+      font-family: var(--font-heading);
+      line-height: 1.35;
+      letter-spacing: 0;
+      color: var(--text-main);
+    }
+
+    p, span, button, input, textarea {
+      font-family: var(--font-body);
+      letter-spacing: 0;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      background: none;
+      transition: transform 0.16s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       2. HIỆU ỨNG NỀN NHẸ NHÀNG (CANVAS ĐỐM SÁNG & CÁNH HOA PASTEL)
+       ========================================================================== */
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #bgCanvas.hidden-fx {
+      opacity: 0;
+    }
+
+    /* Thanh công cụ nổi góc trên (Bật/tắt hiệu ứng nền & nhạc nền) */
+    .floating-controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 50;
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--pink-border);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(232, 106, 146, 0.12);
+      min-height: 38px;
+    }
+
+    .pill-btn.active {
+      background: var(--pink-pastel);
+      border-color: var(--pink-accent);
+      color: var(--pink-accent-dark);
+    }
+
+    /* ==========================================================================
+       3. MÀN HÌNH ĐĂNG NHẬP (MẬT KHẨU 1802)
+       ========================================================================== */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(180deg, #FFFDFB 0%, #FFEFF4 100%);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #loginScreen.fade-out {
+      opacity: 0;
+      transform: translateY(-14px);
+      pointer-events: none;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      border: 1.5px solid var(--pink-pastel);
+    }
+
+    .login-badge {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: var(--pink-pastel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+
+    .login-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--pink-accent-dark);
+    }
+
+    .login-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--pink-border);
+      background: var(--bg-soft-pink);
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .pass-input:focus {
+      border-color: var(--pink-accent);
+      background: var(--white);
+    }
+
+    .login-hint {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      margin-bottom: 18px;
+    }
+
+    .login-error {
+      font-size: 14px;
+      font-weight: 700;
+      color: #D9436B;
+      min-height: 22px;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: var(--radius-md);
+      background: var(--pink-accent);
+      color: var(--white);
+      font-size: 16px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(232, 106, 146, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--pink-accent-dark);
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: gentleShake 0.36s ease;
+    }
+
+    /* ==========================================================================
+       4. KHUNG ỨNG DỤNG CHÍNH & CÁC THẺ NỘI DUNG
+       ========================================================================== */
+    #appContainer {
+      position: relative;
+      z-index: 10;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 66px 18px 104px;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    #appContainer.visible {
+      display: block;
+      opacity: 1;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1.5px solid rgba(249, 198, 214, 0.55);
+    }
+
+    .page-header {
+      margin-bottom: 18px;
+      padding: 0 4px;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--pink-accent-dark);
+      margin-bottom: 4px;
+    }
+
+    .page-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* --- TAB 1: TRANG CHỦ --- */
+    .countdown-box {
+      background: linear-gradient(135deg, #FFE8EF 0%, #FFF5F8 100%);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid var(--pink-border);
+    }
+
+    .countdown-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    .countdown-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .message-card {
+      text-align: center;
+      padding: 28px 22px;
+      background: var(--white);
+      position: relative;
+    }
+
+    .message-label {
+      display: inline-block;
+      background: var(--pink-pastel);
+      color: var(--pink-accent-dark);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .message-content {
+      font-family: var(--font-heading);
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      transition: opacity 0.22s ease;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--pink-pastel);
+      color: var(--pink-accent-dark);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 999px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--pink-pastel-hover);
+    }
+
+    /* --- TAB 2: HÔM NAY CỦA BẠN THẾ NÀO? --- */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .mood-btn {
+      background: var(--bg-soft-pink);
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 12px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-height: 78px;
+    }
+
+    .mood-btn .emoji {
+      font-size: 26px;
+      line-height: 1.2;
+    }
+
+    .mood-btn .label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .mood-btn.selected {
+      background: var(--pink-pastel);
+      border-color: var(--pink-accent);
+      box-shadow: 0 4px 12px rgba(232, 106, 146, 0.16);
+    }
+
+    .mood-btn.selected .label {
+      color: var(--pink-accent-dark);
+    }
+
+    .note-textarea {
+      width: 100%;
+      min-height: 105px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--pink-border);
+      background: var(--bg-soft-pink);
+      color: var(--text-main);
+      font-size: 16px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .note-textarea:focus {
+      border-color: var(--pink-accent);
+      background: var(--white);
+    }
+
+    .reply-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: #FFF2F6;
+      border-left: 4px solid var(--pink-accent);
+      display: none;
+    }
+
+    .reply-box.show {
+      display: block;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    .reply-sender {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--pink-accent-dark);
+      margin-bottom: 4px;
+    }
+
+    .reply-text {
+      font-size: 15.5px;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .history-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-item {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--pink-pastel);
+      box-shadow: var(--shadow-card);
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .history-mood {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--pink-accent-dark);
+    }
+
+    .history-date {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .history-note {
+      font-size: 15px;
+      color: var(--text-main);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      margin-bottom: 6px;
+    }
+
+    .history-reply {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      background: var(--bg-soft-pink);
+      padding: 8px 12px;
+      border-radius: 10px;
+      line-height: 1.45;
+    }
+
+    /* --- TAB 3: GÓC ẢNH CỦA NGỌC ANH --- */
+    .upload-area {
+      border: 2px dashed var(--pink-border);
+      background: var(--bg-soft-pink);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+
+    .upload-area:active {
+      background: var(--pink-pastel);
+    }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .polaroid-card {
+      background: var(--white);
+      padding: 10px 10px 14px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--pink-pastel);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .polaroid-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      background: var(--bg-soft-pink);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .polaroid-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .polaroid-caption {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 22px;
+      word-break: break-word;
+    }
+
+    .polaroid-caption.placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 13px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ==========================================================================
+       5. THANH ĐIỀU HƯỚNG DƯỚI CÙNG (BOTTOM NAVIGATION BAR)
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 472px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-radius: 22px;
+      padding: 8px;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: 0 8px 28px rgba(74, 59, 64, 0.12);
+      border: 1.5px solid var(--pink-pastel);
+      z-index: 30;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px;
+      border-radius: 16px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      gap: 3px;
+      min-height: 52px;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .nav-item.active {
+      background: var(--pink-pastel);
+      color: var(--pink-accent-dark);
+    }
+
+    /* ==========================================================================
+       6. MODAL XEM ẢNH LỚN & THÔNG BÁO NHẸ (TOAST)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 43, 48, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--white);
+      width: 100%;
+      max-width: 420px;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-img {
+      width: 100%;
+      max-height: 54vh;
+      object-fit: contain;
+      border-radius: 14px;
+      background: var(--bg-soft-pink);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .modal-date {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--pink-border);
+      font-size: 15px;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--pink-accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-danger {
+      background: #FDE8EE;
+      color: #C93B63;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .btn-save {
+      flex: 1;
+      background: var(--pink-accent);
+      color: var(--white);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .btn-close-modal {
+      background: #F3EEF0;
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* Hộp thông báo nhỏ thay thế alert() */
+    #toastBox {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--text-main);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    #toastBox.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas hiệu ứng nền nhẹ nhàng (cánh hoa / đốm sáng pastel bay chậm) -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Nút bật/tắt hiệu ứng nền & nhạc nền ở góc trên -->
+  <div class="floating-controls">
+    <button type="button" id="toggleFxBtn" class="pill-btn active" aria-label="Bật hoặc tắt hiệu ứng nền">
+      <span>✨</span><span id="fxBtnText">Hiệu ứng: Bật</span>
+    </button>
+    <button type="button" id="toggleMusicBtn" class="pill-btn" aria-label="Bật hoặc tắt nhạc nền">
+      <span>🎵</span><span id="musicBtnText">Nhạc: Tắt</span>
+    </button>
+  </div>
+
+  <!-- Thẻ audio phát file nhạc mp3 nếu bạn điền link vào CONFIG.bgMusicUrl -->
+  <audio id="bgAudio" loop preload="none"></audio>
+
+  <!-- Thông báo nổi nhẹ nhàng -->
+  <div id="toastBox" role="status"></div>
+
+  <!-- ========================================================================
+       MÀN HÌNH ĐĂNG NHẬP
+       ======================================================================== -->
+  <section id="loginScreen">
+    <div class="login-card" id="loginCard">
+      <div class="login-badge">🌷</div>
+      <h1 class="login-title">Chào Ngọc Anh nha</h1>
+      <p class="login-subtitle">Nhập mật khẩu nhỏ để mở góc riêng của bạn nhé.</p>
+      
+      <form id="loginForm" autocomplete="off">
+        <input 
+          type="password" 
+          id="passwordInput" 
+          class="pass-input" 
+          inputmode="numeric" 
+          maxlength="10"
+          placeholder="••••"
+          aria-label="Nhập mật khẩu"
+        >
+        <p class="login-hint">Gợi ý: một ngày quan trọng của Ngọc Anh</p>
+        <p class="login-error" id="loginError"></p>
+        <button type="submit" class="btn-primary">Mở cửa vào nè</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       NỘI DUNG CHÍNH SAU KHI ĐĂNG NHẬP
+       ======================================================================== -->
+  <main id="appContainer">
+    
+    <!-- TAB 1: TRANG CHỦ -->
+    <section id="tabHome" class="tab-section active">
+      <div class="page-header">
+        <h1 class="page-title" id="greetingTitle">Chào Ngọc Anh!</h1>
+        <p class="page-desc">Hôm nay của bạn thế nào? Mong là mọi thứ đều nhẹ nhàng với Ngọc Anh.</p>
+      </div>
+
+      <!-- Đếm ngược sinh nhật 18/02 -->
+      <div class="card">
+        <div class="countdown-box">
+          <div class="countdown-icon">🎂</div>
+          <div class="countdown-text" id="birthdayCountdown">Đang tính ngày...</div>
+        </div>
+      </div>
+
+      <!-- Thẻ lời nhắn ngẫu nhiên từ Khang -->
+      <div class="card message-card">
+        <span class="message-label">Lời nhắn từ Khang</span>
+        <div class="message-content" id="randomMessageText">...</div>
+        <button type="button" class="btn-secondary" id="nextMessageBtn">
+          <span>🔄</span>
+          <span>Lời nhắn khác</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: HÔM NAY CỦA BẠN THẾ NÀO? -->
+    <section id="tabMood" class="tab-section">
+      <div class="page-header">
+        <h2 class="page-title">Hôm nay của bạn thế nào?</h2>
+        <p class="page-desc">Chọn một biểu cảm bên dưới hoặc kể vài dòng cho Khang nghe với nha.</p>
+      </div>
+
+      <div class="card">
+        <div class="mood-grid" id="moodGrid">
+          <button type="button" class="mood-btn" data-mood="vui" data-emoji="😄" data-label="Vui">
+            <span class="emoji">😄</span>
+            <span class="label">Vui</span>
+          </button>
+          <button type="button" class="mood-btn" data-mood="binhthuong" data-emoji="🙂" data-label="Bình thường">
+            <span class="emoji">🙂</span>
+            <span class="label">Bình thường</span>
+          </button>
+          <button type="button" class="mood-btn" data-mood="met" data-emoji="😴" data-label="Mệt">
+            <span class="emoji">😴</span>
+            <span class="label">Mệt</span>
+          </button>
+          <button type="button" class="mood-btn" data-mood="buon" data-emoji="😔" data-label="Buồn">
+            <span class="emoji">😔</span>
+            <span class="label">Buồn</span>
+          </button>
+          <button type="button" class="mood-btn" data-mood="buc" data-emoji="😤" data-label="Bực">
+            <span class="emoji">😤</span>
+            <span class="label">Bực</span>
+          </button>
+        </div>
+
+        <textarea 
+          id="moodNoteInput" 
+          class="note-textarea" 
+          placeholder="Hôm nay có chuyện gì vui hay mệt không? Viết ở đây nếu Ngọc Anh muốn chia sẻ nha..."
+        ></textarea>
+
+        <button type="button" class="btn-primary" id="submitMoodBtn">Gửi cho Khang</button>
+
+        <!-- Khung phản hồi từ Khang sau khi bấm gửi -->
+        <div class="reply-box" id="moodReplyBox">
+          <div class="reply-sender" id="replySenderName">Khang nhắn lại nè:</div>
+          <div class="reply-text" id="moodReplyText"></div>
+        </div>
+      </div>
+
+      <!-- Lịch sử các ngày đã chia sẻ -->
+      <div>
+        <h3 class="history-title">Những ngày qua của Ngọc Anh</h3>
+        <div class="history-list" id="moodHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GÓC ẢNH CỦA NGỌC ANH -->
+    <section id="tabGallery" class="tab-section">
+      <div class="page-header">
+        <h2 class="page-title">Góc ảnh của Ngọc Anh</h2>
+        <p class="page-desc">Nơi lưu giữ những tấm hình Ngọc Anh thích, chỉ lưu riêng trên máy của bạn thôi.</p>
+      </div>
+
+      <!-- Khu vực tải ảnh lên -->
+      <div class="upload-area" id="uploadTrigger">
+        <div style="font-size: 28px; margin-bottom: 6px;">📷</div>
+        <div style="font-weight: 700; font-size: 16px; color: var(--pink-accent-dark);">Thêm ảnh mới vào góc nhỏ</div>
+        <div style="font-size: 13.5px; color: var(--text-muted); margin-top: 4px;">Chạm để chọn một hoặc nhiều ảnh từ điện thoại</div>
+        <input type="file" id="photoFileInput" accept="image/*" multiple hidden>
+      </div>
+
+      <!-- Lưới ảnh Polaroid 2 cột -->
+      <div class="polaroid-grid" id="polaroidGrid"></div>
+      <div class="empty-state" id="galleryEmptyState" style="display: none;">
+        Chưa có tấm ảnh nào ở đây cả.<br>Ngọc Anh thử thêm vài tấm hình xinh xinh xem sao nha!
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Thanh điều hướng cố định dưới cùng -->
+  <nav class="bottom-nav" id="bottomNav" style="display: none;" aria-label="Điều hướng chính">
+    <button type="button" class="nav-item active" data-target="tabHome">
+      <span class="nav-icon">🏡</span>
+      <span>Trang chủ</span>
+    </button>
+    <button type="button" class="nav-item" data-target="tabMood">
+      <span class="nav-icon">🌤️</span>
+      <span>Hôm nay</span>
+    </button>
+    <button type="button" class="nav-item" data-target="tabGallery">
+      <span class="nav-icon">🖼️</span>
+      <span>Góc ảnh</span>
+    </button>
+  </nav>
+
+  <!-- Modal xem chi tiết ảnh, sửa chú thích và xóa ảnh -->
+  <div class="modal-backdrop" id="photoModal">
+    <div class="modal-box">
+      <img id="modalImg" class="modal-img" src="" alt="Ảnh của Ngọc Anh">
+      <div class="modal-date" id="modalDate"></div>
+      <input type="text" id="modalCaptionInput" class="modal-input" placeholder="Viết chú thích cho tấm ảnh này...">
+      <div class="modal-actions">
+        <button type="button" class="btn-danger" id="deletePhotoBtn">Xóa ảnh</button>
+        <button type="button" class="btn-close-modal" id="closeModalBtn">Đóng</button>
+        <button type="button" class="btn-save" id="saveCaptionBtn">Lưu chú thích</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       KHỐI CẤU HÌNH DỄ CHỈNH SỬA (BẠN SỬA NỘI DUNG TẠI ĐÂY)
+       ========================================================================== */
+    const CONFIG = {
+      // Mật khẩu mở trang web
+      password: "1802",
+
+      // Tên người nhận và tên của bạn
+      userName: "Ngọc Anh",
+      senderName: "Khang",
+
+      // Ngày và tháng sinh nhật của Ngọc Anh (18/02)
+      birthdayMonth: 2,
+      birthdayDay: 18,
+
+      // Dán đường dẫn Formspree của bạn vào đây để nhận câu trả lời qua email
+      // Ví dụ: "https://formspree.io/f/xyzwabcd"
+      formspreeEndpoint: "[FORMSPREE_ENDPOINT]",
+
+      // Đường dẫn file nhạc mp3 nhẹ nhàng (để trống "" nếu dùng tiếng nhạc êm dịu có sẵn)
+      bgMusicUrl: "",
+
+      // Đúng 6 lời nhắn ngẫu nhiên hiển thị ở Trang chủ
+      messages: [
+        "Khang thương Ngọc Anh lắm.",
+        "Khang biết Ngọc Anh cố gắng nỗ lực thế nào.",
+        "Ngọc Anh nhớ ăn uống đầy đủ nha.",
+        "Ngọc Anh đừng giận Khang nha.",
+        "Ngọc Anh xinh lắm á.",
+        "Khang nhớ Ngọc Anh nhiều."
+      ],
+
+      // Lời phản hồi thân thiện của Khang theo từng tâm trạng
+      moodReplies: {
+        vui: "Nghe Ngọc Anh vui là Khang cũng thấy vui lây luôn á! Giữ năng lượng tích cực này cả ngày nha.",
+        binhthuong: "Một ngày bình yên trôi qua nhẹ nhàng vậy cũng dễ chịu lắm rồi. Nhớ uống đủ nước nha Ngọc Anh.",
+        met: "Vậy tối nay nghỉ sớm nha, đừng thức khuya quá đó. Hôm nay Ngọc Anh đã vất vả nhiều rồi.",
+        buon: "Có chuyện gì làm Ngọc Anh buồn hả? Nếu muốn kể thì cứ nhắn cho Khang bất cứ lúc nào nha, Khang luôn lắng nghe nè.",
+        buc: "Hít thở sâu một chút cho hạ hỏa nha Ngọc Anh. Ai làm bạn bực thì kệ họ đi, đừng để chuyện không vui làm mình mệt thêm."
+      }
+    };
+
+    /* ==========================================================================
+       TIỆN ÍCH CHUNG (THÔNG BÁO TOAST & ĐỊNH DẠNG NGÀY GIỜ)
+       ========================================================================== */
+    let toastTimer = null;
+    function showToast(text) {
+      const box = document.getElementById("toastBox");
+      box.textContent = text;
+      box.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove("show");
+      }, 2500);
+    }
+
+    function formatVietnameseDateTime(dateObj) {
+      const pad = (n) => String(n).padStart(2, "0");
+      const hours = pad(dateObj.getHours());
+      const mins = pad(dateObj.getMinutes());
+      const day = pad(dateObj.getDate());
+      const month = pad(dateObj.getMonth() + 1);
+      const year = dateObj.getFullYear();
+      return `${hours}:${mins} - ${day}/${month}/${year}`;
+    }
+
+    /* ==========================================================================
+       1. XỬ LÝ ĐĂNG NHẬP & GHI NHỚ TRÊN THIẾT BỊ
+       ========================================================================== */
+    const STORAGE_AUTH_KEY = "ngoc_anh_unlocked_v1";
+    const loginScreen = document.getElementById("loginScreen");
+    const appContainer = document.getElementById("appContainer");
+    const bottomNav = document.getElementById("bottomNav");
+    const loginForm = document.getElementById("loginForm");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginError = document.getElementById("loginError");
+    const loginCard = document.getElementById("loginCard");
+
+    function enterApp(instant = false) {
+      if (instant) {
+        loginScreen.style.display = "none";
+        appContainer.classList.add("visible");
+        bottomNav.style.display = "flex";
+      } else {
+        loginScreen.classList.add("fade-out");
+        setTimeout(() => {
+          loginScreen.style.display = "none";
+          appContainer.classList.add("visible");
+          bottomNav.style.display = "flex";
+        }, 420);
+      }
+    }
+
+    // Kiểm tra nếu thiết bị đã mở khóa trước đó
+    if (localStorage.getItem(STORAGE_AUTH_KEY) === "true") {
+      enterApp(true);
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = passwordInput.value.trim();
+      if (val === CONFIG.password) {
+        loginError.textContent = "";
+        localStorage.setItem(STORAGE_AUTH_KEY, "true");
+        enterApp(false);
+      } else {
+        loginError.textContent = "Chưa đúng rồi, thử lại nha";
+        loginCard.classList.remove("shake");
+        void loginCard.offsetWidth; // Kích hoạt lại animation rung
+        loginCard.classList.add("shake");
+        passwordInput.focus();
+      }
+    });
+
+    /* ==========================================================================
+       2. TRANG CHỦ: LỜI CHÀO THEO GIỜ, ĐẾM NGƯỢC SINH NHẬT & LỜI NHẮN NGẪU NHIÊN
+       ========================================================================== */
+    function initHomeTab() {
+      // Lời chào theo giờ trong ngày
+      const hour = new Date().getHours();
+      let greeting = `Chào buổi tối, ${CONFIG.userName}!`;
+      if (hour >= 5 && hour < 11) {
+        greeting = `Chào buổi sáng, ${CONFIG.userName}!`;
+      } else if (hour >= 11 && hour < 14) {
+        greeting = `Chào buổi trưa, ${CONFIG.userName}!`;
+      } else if (hour >= 14 && hour < 18) {
+        greeting = `Chào buổi chiều, ${CONFIG.userName}!`;
+      }
+      document.getElementById("greetingTitle").textContent = greeting;
+
+      // Tính đếm ngược đến ngày sinh nhật 18/02 sắp tới
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let nextBirthday = new Date(now.getFullYear(), CONFIG.birthdayMonth - 1, CONFIG.birthdayDay);
+
+      if (today.getTime() === nextBirthday.getTime()) {
+        document.getElementById("birthdayCountdown").textContent = `Chúc mừng sinh nhật ${CONFIG.userName} nha! 🎂`;
+      } else {
+        if (nextBirthday < today) {
+          nextBirthday = new Date(now.getFullYear() + 1, CONFIG.birthdayMonth - 1, CONFIG.birthdayDay);
+        }
+        const diffTime = nextBirthday.getTime() - today.getTime();
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        document.getElementById("birthdayCountdown").textContent = `Còn ${diffDays} ngày nữa là sinh nhật ${CONFIG.userName}`;
+      }
+
+      // Hiển thị lời nhắn ngẫu nhiên (tránh lặp lại ngay câu vừa hiện)
+      const msgEl = document.getElementById("randomMessageText");
+      const nextBtn = document.getElementById("nextMessageBtn");
+      let currentIndex = -1;
+
+      function showRandomMessage() {
+        if (!CONFIG.messages || CONFIG.messages.length === 0) return;
+        let nextIndex = Math.floor(Math.random() * CONFIG.messages.length);
+        if (CONFIG.messages.length > 1) {
+          while (nextIndex === currentIndex) {
+            nextIndex = Math.floor(Math.random() * CONFIG.messages.length);
+          }
+        }
+        currentIndex = nextIndex;
+        msgEl.style.opacity = "0";
+        setTimeout(() => {
+          msgEl.textContent = CONFIG.messages[currentIndex];
+          msgEl.style.opacity = "1";
+        }, 160);
+      }
+
+      showRandomMessage();
+      nextBtn.addEventListener("click", showRandomMessage);
+    }
+
+    /* ==========================================================================
+       3. CHUYỂN ĐỔI GIỮA CÁC TAB (THANH ĐIỀU HƯỚNG DƯỚI CÙNG)
+       ========================================================================== */
+    const navItems = document.querySelectorAll(".nav-item");
+    const tabSections = document.querySelectorAll(".tab-section");
+
+    navItems.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target");
+        navItems.forEach((item) => item.classList.remove("active"));
+        btn.classList.add("active");
+
+        tabSections.forEach((sec) => {
+          if (sec.id === targetId) {
+            sec.classList.add("active");
+          } else {
+            sec.classList.remove("active");
+          }
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    /* ==========================================================================
+       4. MỤC "HÔM NAY CỦA BẠN THẾ NÀO?" (LƯU LỊCH SỬ & GỬI FORMSPREE)
+       ========================================================================== */
+    const STORAGE_MOOD_KEY = "ngoc_anh_mood_history_v1";
+    let selectedMood = null;
+
+    const moodButtons = document.querySelectorAll(".mood-btn");
+    const moodNoteInput = document.getElementById("moodNoteInput");
+    const submitMoodBtn = document.getElementById("submitMoodBtn");
+    const moodReplyBox = document.getElementById("moodReplyBox");
+    const moodReplyText = document.getElementById("moodReplyText");
+    const replySenderName = document.getElementById("replySenderName");
+    const moodHistoryList = document.getElementById("moodHistoryList");
+
+    replySenderName.textContent = `${CONFIG.senderName} nhắn lại nè:`;
+
+    moodButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        moodButtons.forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedMood = {
+          key: btn.getAttribute("data-mood"),
+          emoji: btn.getAttribute("data-emoji"),
+          label: btn.getAttribute("data-label")
+        };
+      });
+    });
+
+    function getMoodHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_MOOD_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderMoodHistory() {
+      const list = getMoodHistory();
+      if (list.length === 0) {
+        moodHistoryList.innerHTML = `<div class="empty-state" style="padding: 16px;">Chưa có ghi chép nào. Hôm nay Ngọc Anh thử chọn tâm trạng bên trên nha!</div>`;
+        return;
+      }
+
+      moodHistoryList.innerHTML = list.map((item) => `
+        <div class="history-item">
+          <div class="history-top">
+            <span class="history-mood">${item.emoji} ${item.label}</span>
+            <span class="history-date">${item.time}</span>
+          </div>
+          ${item.note ? `<div class="history-note">${escapeHtml(item.note)}</div>` : ""}
+          <div class="history-reply"><strong>${CONFIG.senderName}:</strong> ${escapeHtml(item.reply)}</div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    submitMoodBtn.addEventListener("click", async () => {
+      if (!selectedMood) {
+        showToast("Ngọc Anh chọn một biểu cảm tâm trạng trước nha!");
+        return;
+      }
+
+      const noteText = moodNoteInput.value.trim();
+      const replyText = CONFIG.moodReplies[selectedMood.key] || "Cảm ơn Ngọc Anh đã chia sẻ với Khang nha!";
+      const nowStr = formatVietnameseDateTime(new Date());
+
+      // Hiển thị lời phản hồi từ Khang ngay lập tức
+      moodReplyText.textContent = replyText;
+      moodReplyBox.classList.add("show");
+
+      // Lưu vào lịch sử localStorage
+      const history = getMoodHistory();
+      history.unshift({
+        emoji: selectedMood.emoji,
+        label: selectedMood.label,
+        note: noteText,
+        reply: replyText,
+        time: nowStr
+      });
+      localStorage.setItem(STORAGE_MOOD_KEY, JSON.stringify(history));
+      renderMoodHistory();
+
+      // Gửi dữ liệu về email qua Formspree nếu đã điền endpoint
+      if (CONFIG.formspreeEndpoint && CONFIG.formspreeEndpoint !== "[FORMSPREE_ENDPOINT]") {
+        try {
+          await fetch(CONFIG.formspreeEndpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify({
+              nguoi_gui: CONFIG.userName,
+              tam_trang: `${selectedMood.emoji} ${selectedMood.label}`,
+              loi_nhan: noteText || "(Không viết thêm nội dung)",
+              thoi_gian: nowStr
+            })
+          });
+        } catch (err) {
+          // Bỏ qua lỗi mạng âm thầm để trải nghiệm của Ngọc Anh luôn mượt mà
+          console.warn("Không gửi được Formspree:", err);
+        }
+      }
+
+      moodNoteInput.value = "";
+      showToast("Đã ghi lại tâm trạng hôm nay rồi nè!");
+    });
+
+    /* ==========================================================================
+       5. GÓC ẢNH CỦA NGỌC ANH (NÉN ẢNH CANVAS + LƯU INDEXEDDB)
+       ========================================================================== */
+    const DB_NAME = "NgocAnhGalleryDB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "photos";
+    let dbInstance = null;
+    let activePhotoId = null;
+
+    function openGalleryDB() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+          }
+        };
+        request.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    // Nén ảnh trước khi lưu để tiết kiệm dung lượng điện thoại
+    function compressImageFile(file, maxSize = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(compressedDataUrl);
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function savePhotoToDB(dataUrl) {
+      const db = await openGalleryDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const record = {
+          image: dataUrl,
+          caption: "",
+          createdAt: formatVietnameseDateTime(new Date())
+        };
+        const req = store.add(record);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getAllPhotosFromDB() {
+      const db = await openGalleryDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result.reverse());
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function updatePhotoCaptionInDB(id, newCaption) {
+      const db = await openGalleryDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const getReq = store.get(id);
+        getReq.onsuccess = () => {
+          const data = getReq.result;
+          if (data) {
+            data.caption = newCaption;
+            store.put(data);
+          }
+          resolve();
+        };
+        getReq.onerror = () => reject(getReq.error);
+      });
+    }
+
+    async function deletePhotoFromDB(id) {
+      const db = await openGalleryDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    const uploadTrigger = document.getElementById("uploadTrigger");
+    const photoFileInput = document.getElementById("photoFileInput");
+    const polaroidGrid = document.getElementById("polaroidGrid");
+    const galleryEmptyState = document.getElementById("galleryEmptyState");
+
+    const photoModal = document.getElementById("photoModal");
+    const modalImg = document.getElementById("modalImg");
+    const modalDate = document.getElementById("modalDate");
+    const modalCaptionInput = document.getElementById("modalCaptionInput");
+    const saveCaptionBtn = document.getElementById("saveCaptionBtn");
+    const deletePhotoBtn = document.getElementById("deletePhotoBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    uploadTrigger.addEventListener("click", () => {
+      photoFileInput.click();
+    });
+
+    photoFileInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      showToast("Đang thêm ảnh vào góc nhỏ...");
+      for (const file of files) {
+        if (!file.type.startsWith("image/")) continue;
+        try {
+          const compressed = await compressImageFile(file);
+          await savePhotoToDB(compressed);
+        } catch (err) {
+          console.error("Lỗi xử lý ảnh:", err);
+        }
+      }
+      photoFileInput.value = "";
+      await renderGallery();
+      showToast("Đã lưu ảnh xong rồi nè!");
+    });
+
+    async function renderGallery() {
+      try {
+        const photos = await getAllPhotosFromDB();
+        if (photos.length === 0) {
+          polaroidGrid.innerHTML = "";
+          galleryEmptyState.style.display = "block";
+          return;
+        }
+
+        galleryEmptyState.style.display = "none";
+        polaroidGrid.innerHTML = photos.map((photo) => `
+          <div class="polaroid-card" data-id="${photo.id}">
+            <div class="polaroid-img-wrap">
+              <img src="${photo.image}" alt="${escapeHtml(photo.caption || 'Ảnh của Ngọc Anh')}" loading="lazy">
+            </div>
+            <div class="polaroid-caption ${photo.caption ? "" : "placeholder"}">
+              ${photo.caption ? escapeHtml(photo.caption) : "Chạm để thêm chú thích..."}
+            </div>
+          </div>
+        `).join("");
+
+        document.querySelectorAll(".polaroid-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const id = Number(card.getAttribute("data-id"));
+            const found = photos.find((p) => p.id === id);
+            if (found) openPhotoModal(found);
+          });
+        });
+      } catch (err) {
+        console.error("Lỗi tải thư viện ảnh:", err);
+      }
+    }
+
+    function openPhotoModal(photo) {
+      activePhotoId = photo.id;
+      modalImg.src = photo.image;
+      modalDate.textContent = `Lưu lúc: ${photo.createdAt}`;
+      modalCaptionInput.value = photo.caption || "";
+      photoModal.classList.add("open");
+    }
+
+    function closePhotoModal() {
+      photoModal.classList.remove("open");
+      activePhotoId = null;
+    }
+
+    closeModalBtn.addEventListener("click", closePhotoModal);
+    photoModal.addEventListener("click", (e) => {
+      if (e.target === photoModal) closePhotoModal();
+    });
+
+    saveCaptionBtn.addEventListener("click", async () => {
+      if (activePhotoId === null) return;
+      await updatePhotoCaptionInDB(activePhotoId, modalCaptionInput.value.trim());
+      await renderGallery();
+      closePhotoModal();
+      showToast("Đã lưu chú thích ảnh!");
+    });
+
+    // Xác nhận 2 bước nhẹ nhàng trên nút Xóa (không dùng confirm() của trình duyệt)
+    let confirmDeleteStep = false;
+    let confirmDeleteTimer = null;
+
+    deletePhotoBtn.addEventListener("click", async () => {
+      if (activePhotoId === null) return;
+      if (!confirmDeleteStep) {
+        confirmDeleteStep = true;
+        deletePhotoBtn.textContent = "Chắc chắn xóa?";
+        clearTimeout(confirmDeleteTimer);
+        confirmDeleteTimer = setTimeout(() => {
+          confirmDeleteStep = false;
+          deletePhotoBtn.textContent = "Xóa ảnh";
+        }, 3000);
+        return;
+      }
+
+      await deletePhotoFromDB(activePhotoId);
+      confirmDeleteStep = false;
+      deletePhotoBtn.textContent = "Xóa ảnh";
+      await renderGallery();
+      closePhotoModal();
+      showToast("Đã xóa tấm ảnh này.");
+    });
+
+    /* ==========================================================================
+       6. HIỆU ỨNG NỀN NHẸ NHÀNG (CÁNH HOA & ĐỐM SÁNG BAY CHẬM) + NÚT TẮT
+       ========================================================================== */
+    const bgCanvas = document.getElementById("bgCanvas");
+    const ctx = bgCanvas.getContext("2d");
+    const toggleFxBtn = document.getElementById("toggleFxBtn");
+    const fxBtnText = document.getElementById("fxBtnText");
+    let fxEnabled = true;
+    let particles = [];
+
+    function resizeCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+
+    function createParticles() {
+      const count = Math.min(20, Math.floor(window.innerWidth / 22));
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          radius: 4 + Math.random() * 6,
+          speedY: 0.25 + Math.random() * 0.45,
+          speedX: (Math.random() - 0.5) * 0.35,
+          opacity: 0.25 + Math.random() * 0.35,
+          isPetal: i % 2 === 0
+        });
+      }
+    }
+
+    function animateParticles() {
+      if (fxEnabled) {
+        ctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        for (const p of particles) {
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.y * 0.015) * 0.2;
+
+          if (p.y > bgCanvas.height + 12) {
+            p.y = -12;
+            p.x = Math.random() * bgCanvas.width;
+          }
+          if (p.x > bgCanvas.width + 12) p.x = -12;
+          if (p.x < -12) p.x = bgCanvas.width + 12;
+
+          ctx.save();
+          ctx.globalAlpha = p.opacity;
+          if (p.isPetal) {
+            ctx.fillStyle = "#F7B5CA";
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, p.radius, p.radius * 0.65, Math.PI / 4, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "#FFE1EB";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    toggleFxBtn.addEventListener("click", () => {
+      fxEnabled = !fxEnabled;
+      if (fxEnabled) {
+        bgCanvas.classList.remove("hidden-fx");
+        toggleFxBtn.classList.add("active");
+        fxBtnText.textContent = "Hiệu ứng: Bật";
+      } else {
+        bgCanvas.classList.add("hidden-fx");
+        toggleFxBtn.classList.remove("active");
+        fxBtnText.textContent = "Hiệu ứng: Tắt";
+      }
+    });
+
+    /* ==========================================================================
+       7. NHẠC NỀN NHẸ NHÀNG (MẶC ĐỊNH TẮT, HỖ TRỢ FILE MP3 HOẶC SYNTH ÊM DỊU)
+       ========================================================================== */
+    const toggleMusicBtn = document.getElementById("toggleMusicBtn");
+    const musicBtnText = document.getElementById("musicBtnText");
+    const bgAudio = document.getElementById("bgAudio");
+    let isMusicPlaying = false;
+    let audioCtx = null;
+    let synthInterval = null;
+
+    // Giai điệu hộp nhạc êm dịu dự phòng nếu chưa gắn link MP3
+    function startGentleSynth() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
+      let step = 0;
+
+      function playNote() {
+        if (!isMusicPlaying) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.45);
+        step++;
+      }
+
+      playNote();
+      synthInterval = setInterval(playNote, 1300);
+    }
+
+    function stopGentleSynth() {
+      clearInterval(synthInterval);
+      synthInterval = null;
+    }
+
+    toggleMusicBtn.addEventListener("click", async () => {
+      if (!isMusicPlaying) {
+        isMusicPlaying = true;
+        toggleMusicBtn.classList.add("active");
+        musicBtnText.textContent = "Nhạc: Bật";
+
+        if (CONFIG.bgMusicUrl && CONFIG.bgMusicUrl.trim() !== "") {
+          bgAudio.src = CONFIG.bgMusicUrl.trim();
+          try {
+            await bgAudio.play();
+          } catch (err) {
+            startGentleSynth();
+          }
+        } else {
+          startGentleSynth();
+        }
+      } else {
+        isMusicPlaying = false;
+        toggleMusicBtn.classList.remove("active");
+        musicBtnText.textContent = "Nhạc: Tắt";
+        bgAudio.pause();
+        stopGentleSynth();
+      }
+    });
+
+    /* ==========================================================================
+       8. KHỞI CHẠY KHI TRANG TẢI XONG
+       ========================================================================== */
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      createParticles();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      resizeCanvas();
+      createParticles();
+      animateParticles();
+      initHomeTab();
+      renderMoodHistory();
+      renderGallery();
+    });
+  </script>
+</body>
+</html>
